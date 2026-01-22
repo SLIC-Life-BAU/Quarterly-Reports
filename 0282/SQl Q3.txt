@@ -1,0 +1,89 @@
+Life Database
+--------------
+
+//1
+
+SELECT SUM(LCPRM), COUNT(LCPOL)
+FROM LPAY.LPAYCOM
+WHERE LCCDT >='20030108' AND LCPDT BETWEEN '20250701' AND '20250930'
+--WHERE ROWNUM <=10
+
+//2
+
+SELECT SUM(LCPRM), COUNT(LCPOL)
+FROM LPAY.LPAYCOMREV
+WHERE LCCDT >='20030108' AND LCPDT BETWEEN '20250701' AND '20250930'
+
+//3
+
+SELECT SUM(LCPRM), COUNT(LCPOL)
+FROM LPAY.LPAYCOM
+WHERE LCCDT <'20030108' AND LCPDT BETWEEN '20250701' AND '20250930'
+
+//4
+
+SELECT SUM(LCPRM), COUNT(LCPOL)
+FROM LPAY.LPAYCOMREV
+WHERE LCCDT <'20030108' AND LCPDT BETWEEN '20250701' AND '20250930'
+
+
+****************************************************************************************************************************************************************************************************************
+
+//Confidential-Life Premium Collection 2025 Q3
+
+
+SELECT 
+  description AS "Description",
+  TO_CHAR(premium_total, 'FM999,999,999,999') AS "Premium Total",
+  TO_CHAR(count_all, 'FM999,999,999') AS "Count All"
+FROM (
+  -- Payments (Commencement Date >= 2003/01/08)
+  SELECT 
+    'Payments (Commencement Date>=2003/01/08)' AS description,
+    SUM(LCPRM) AS premium_total,
+    COUNT(LCPOL) AS count_all,
+    1 AS display_order
+  FROM LPAY.LPAYCOM
+  WHERE LCCDT >= '20030108' 
+    AND LCPDT BETWEEN '20250701' AND '20250930'
+  
+  UNION ALL
+  
+  -- Refunds (Commencement Date >= 2003/01/08)
+  SELECT 
+    'Refunds (Commencement Date>=2003/01/08)' AS description,
+    SUM(LCPRM) AS premium_total,
+    COUNT(LCPOL) AS count_all,
+    2 AS display_order
+  FROM LPAY.LPAYCOMREV
+  WHERE LCCDT >= '20030108' 
+    AND LCPDT BETWEEN '20250701' AND '20250930'
+  
+  UNION ALL
+  
+  -- Payments (Commencement Date < 2003/01/08)
+  SELECT 
+    'Payments (Commencement Date< 2003/01/08)' AS description,
+    SUM(LCPRM) AS premium_total,
+    COUNT(LCPOL) AS count_all,
+    3 AS display_order
+  FROM LPAY.LPAYCOM
+  WHERE LCCDT < '20030108' 
+    AND LCPDT BETWEEN '20250701' AND '20250930'
+  
+  UNION ALL
+  
+  -- Refunds (Commencement Date < 2003/01/08)
+  SELECT 
+    'Refunds (Commencement Date< 2003/01/08)' AS description,
+    SUM(LCPRM) AS premium_total,
+    COUNT(LCPOL) AS count_all,
+    4 AS display_order
+  FROM LPAY.LPAYCOMREV
+  WHERE LCCDT < '20030108' 
+    AND LCPDT BETWEEN '20250701' AND '20250930'
+)
+ORDER BY display_order;
+
+
+
